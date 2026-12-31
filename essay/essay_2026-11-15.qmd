@@ -1,0 +1,243 @@
+---
+title: "a back-of-the-envelope cost estimate of seismic sensor coverage along a 2,500 km frontline"
+subtitle: "a scientific scoping analysis"
+date: "November 15, 2026"
+format:
+  html:
+    toc: true
+    number-sections: false
+lang: en
+execute:
+  echo: true
+---
+
+## introduction
+
+As the invasion of Ukraine drags into the fifth year, Russian armed forces along the front have been observed [undertaking tunneling operations to breakthrough Ukranian lines](https://mwi.westpoint.edu/digging-below-the-death-zone-the-underground-war-in-ukraine/). This is largely in part due to the growing sophistication of the Ukranian kill-chain and their use of unmanned systems. The Modern War Institute refers to persistent surveillance along the front line, comprised of satellite surveillance, thermal cameras, acoustic detection systems, and AI-assisted targeting technology. The altered battlefield has been referred to as a [“death zone” of some thirty kilometers where movement above ground can trigger attack within minutes.](https://mwi.westpoint.edu/digging-below-the-death-zone-the-underground-war-in-ukraine/) The lethality of surface operations has pushed troops below ground, reminiscent of WW1.
+
+This short scoping piece is a back of the envelope exercise intended to estimate the cost of geophone sensor coverage aimed at detecting anthropogenic seismic activity. I pull together public soil data from ISRIC, and estimated per unit costs of off-the-shelf geophone system components, and provide a range of costing estimates with sensitivity analysis.
+
+Anthropogenic seismic activity refers to any type of human-driven activity in the earth's crust. Heavy machinery such as excavators, trencher and hydraulic breakers, shake the ground in a recognisable way, with a unique seismic signature. Cheap geophones may possible pick this up.
+
+**Caveats:** this is a back-of-the-envelope estimate which uses simplified physics, predicted soil samples and placeholder parameters. The results should be interpreted as orders of magnitude with stated ranges, and not precise figures.
+
+## key assumptions
+
+| Input | Value used | Confidence |
+|---|---|---|
+| Coverage | 2,500 km × 2 km belt (5,000 km²) | [Approximate](https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026) |
+| Front activity | Not uniform; tiered design concentrates sensors in 20% "active" and 5% "hotspot" areas | Low; hotspots shift over time |
+| Soil | 8 SoilGrids samples, 100–200 cm layer, mapped continuously to wave speed and Q | Low; large model uncertainty |
+| Wave speed × Q | Central ≈ 1,350 m/s, bracketed at ½× and 2× | Placeholder; would need field calibration |
+| Source level | ≈ 0.5 mm/s RMS at 7.6 m, large excavator or dozer | Moderate; from US transit-agency data |
+| Machine running time | 10 minutes of continuous operation | Conservative |
+| Noise baseline | 0.1 µm/s in the detection band (quiet stretches) | Rough, site-dependent |
+| Station cost | USD200–2,500 depending on tier | Moderate; partly sourced |
+
+## 1. coverage
+
+The Ukrainian front runs for approximately 2,500 km, but it is not a uniformly active line. A better description would be a broad, shifting belt of intensity. Moreover, at any given moment, Russian earthworks are likely concentrate in a few sectors, changing over time.
+
+This blog therefore assumes a **tiered design**: light coverage everywhere, denser coverage where activity concentrates. Where activity will be next is itself a major uncertainty and present a weakness in the analysis.
+
+## 2. the type of soil
+
+To predict the seismic wave speed in different soils, I extracted data from SoilGrids. SoilGrids reports predictions for six depth intervals, the deepest being 100–200 cm. I used that deepest layer at eight points along the front:
+
+| Sample point (oblast) | Clay, 100–200 cm | Bulk density | Note |
+|---|---|---|---|
+| Kherson (46.8°N, 33.2°E) | 43.6% | 1.49 g/cm³ | |
+| Zaporizhzhia W (47.6°N, 35.9°E) | 39.2% | 1.50 g/cm³ | |
+| Zaporizhzhia E (47.7°N, 36.35°E) | 33.5% | – | shifted from a no-data point |
+| Donetsk W (48.25°N, 37.1°E) | 29.9% | – | shifted from a no-data point |
+| Donetsk C (48.55°N, 37.75°E) | 35.1% | – | shifted from a no-data point |
+| Donetsk C-E (48.6°N, 37.9°E) | 38.0% | 1.48 g/cm³ | |
+| Donetsk N (48.9°N, 38.0°E) | 27.0% (43% sand) | 1.51 g/cm³ | sandier |
+| Kharkiv (49.6°N, 37.7°E) | 43.2% | 1.51 g/cm³ | |
+
+Three original points returned no data, potentially built-up areas. Shifting each by 5–10 km recovered a value.
+
+**What the data shows:**
+
+- These are one broad soil family: clay loams to clays (27–44% clay) with near-constant bulk density at depth (1.48–1.51). The differences between points are smaller than the uncertainty of any single point.
+- That uncertainty is large! At the western Zaporizhzhia point, the model's 90% interval for clay spans 0.5% to 87.5%. At 1–2 m depth, SoilGrids is effectively uninformative for a single location.
+
+**Continuous mapping:** Instead of a hard class threshold, I interpolate linearly between two placeholder anchors:
+
+- 15% clay → v = 220 m/s, Q = 15 (stiffer, less absorbing)
+- 45% clay → v = 130 m/s, Q = 6 (softer, more absorbing)
+
+Across the eight samples, this gives Q × v from about 860 to 2,100. At the mean clay content (36%), Q × v ≈ 1,350. I use 1,350 as the central value and bracket it at ½× and 2× (675–2,700). That bracket covers both the spread between sites and the uncertainty in the mapping itself.
+
+**Depth caveat:** Surface waves sample down to roughly one-third to one-half of a wavelength.
+
+- At 50 Hz, the wavelength is about 3 m, so the wave samples about 1–1.5 m, a good match to the 100–200 cm layer.
+- At 20 Hz, the wavelength is about 8 m, so the wave samples about 2.5–4 m, deeper than any SoilGrids layer. Detection ranges therefore also depend on deeper material, such as loess, that this data does not describe.
+
+## 3. how far can one sensor hear?
+
+Geophones work when a magnet and a coil move relative to each other when the ground shakes. The movement produces a voltage proportional to ground velocity which is then converted into an electronic signal for analysis. The concept goes back to WW1, when tunnellers used geophones to take bearings on enemy digging, but were [misled by rats, frogs and wind](https://core.ac.uk/download/216874872.pdf).
+
+To estimate how far sensors can hear, I assume the following:
+
+First, US transit-agency guidance lists large bulldozers and hoe rams at 0.089 in/s peak particle velocity at 25 ft (7.6 m). An excavator digging a trench is treated as comparable. The same tables show RMS velocity at about one-quarter of the peak.
+
+That gives about 0.57 mm/s RMS at 7.6 m. I assume about 0.5 mm/s falls in the dominant band. Assessments of road construction have used about 20 Hz as a typical excavator frequency, and they note that attenuation depends on frequency. For identification at about 50 Hz, I assume the source is 10 dB weaker (≈0.16 mm/s).
+
+Small machines are far weaker: small bulldozers are listed at 0.003 in/s, about 30× less.
+
+Second, machines dig for minutes to hours, so the signal can be averaged rather than caught in one instant. Assume 10 minutes of continuous running:
+
+- Engine speed wanders under load, so analyze 1-second chunks (1 Hz frequency bins) and average 600 of them.
+- Gain from narrower bins: compared with a 10 Hz band, each 1 Hz bin holds one-tenth of the noise power, an amplitude gain of √10 ≈ 3.2.
+- Gain from averaging: averaging 600 independent spectra gives roughly 600^¼ ≈ 4.9.
+- Total: about 15× (≈24 dB). The signal can sit at about 0.65× the raw noise level and still reach a processed signal-to-noise ratio of 10.
+
+Third, quiet stretches on the frontline can be taken as the baseline: assume 0.1 µm/s RMS in-band. As a check, the Raspberry Shake's own estimated detection floor is 0.03–0.08 µm/s RMS between 1 and 20 Hz, so this baseline sits just above instrument noise.
+
+Fourth, attenuation~
+
+A(r) = A₀ · (7.6/r)^0.5 · e^(−π·f·(r − 7.6) / (Q·v))
+Solve for the distance where A(r) drops to the threshold.
+
+Detection range, large machine, quiet baseline:
+
+| | Low (Qv 675) | Central (Qv 1,350) | High (Qv 2,700) |
+|---|---|---|---|
+| Detect (20 Hz) | ~90 m | ~167 m | ~313 m |
+| Identify (50 Hz) | ~38 m | ~66 m | ~118 m |
+
+For comparison, at the central value:
+
+- At 10× the baseline noise (1 µm/s), detect falls to about 121 m and identify to about 47 m.
+- A small machine is detectable to about 100 m.
+
+The SM-24 has a [10 Hz natural frequency and a sensitivity of 28.8 V/(m/s)](https://web.pa.msu.edu/people/edmunds/Cryostat_Vibration/Geophones/geophone_ion_geo_catalog.pdf). Both target frequencies (20 and 50 Hz) sit above its natural frequency, where its response is nearly flat.
+
+- Baseline noise: 0.1 µm/s × 28.8 V/(m/s) ≈ 2.9 µV
+- Thermal noise of a 375 Ω coil over 10 Hz: ≈ 0.008 µV, about 370× smaller
+- One step of a 12-bit, 3.3 V converter: ≈ 800 µV, about 280× larger
+
+However, a microcontroller's built-in converter may not be quiet enough, therefore, a low-noise amplifier and 24-bit converter are essential.
+
+## 4. sensors per km squared
+
+The geometry uses a triangular grid of sensors, each with detection radius R:
+
+- Detect (every point within R of one sensor): area per sensor ≈ 2.6 R²
+- Locate (every point within R of three sensors, enough to triangulate): area per sensor ≈ 0.87 R²
+- Identify: the detect geometry, using the 50 Hz range
+
+| Goal | Low | Central | High |
+|---|---|---|---|
+| Detect | 48 /km² (123 /mi²) | **14 /km²** (36 /mi²) | 4 /km² (10 /mi²) |
+| Locate | 143 /km² (370 /mi²) | **41 /km²** (107 /mi²) | 12 /km² (31 /mi²) |
+| Identify | 267 /km² (690 /mi²) | **88 /km²** (229 /mi²) | 28 /km² (72 /mi²) |
+
+"Low" here means the low Q × v case, which has the shortest ranges and therefore needs the most sensors.
+
+A locate grid already covers about 57% of its area at identification range (central case). It gets you partial identification for free.
+
+## 5. a tiered design
+
+| Tier | Where | Goal | Sensors (low / **central** / high) |
+|---|---|---|---|
+| 1 | Whole belt, 5,000 km² | Detect | 238,000/ 69,000 / 19,600|
+| 2 | Active sectors, 20% (1000 km²) | Upgrade to locate | +95,000	/ +27,600	/ +7,900 |
+| 3 | Hotspots, 5% (250 km²) | Upgrade to identify | +31,000 / +11,700 / +4,000 |
+| **Total** | | | 364,000	/ 108,000	/ 31,500 |
+| *For comparison: identify everywhere* | | | 1,333,000	/ 442,000 / 138,000 |
+| *Tripwire: single line* | | | 13,900 / 7,500 / 4,000 |
+
+Treating the tier upgrades as simple additions slightly overstates the totals, because the grids partly overlap.
+
+The tiered design needs about one-quarter of the sensors of "identify everywhere." Its weakness is that tiers 2–3 must follow activity as it moves.
+
+## 6. cost assumptions
+
+**Per-station hardware:**
+
+| Option | Unit cost | Suits | Notes |
+|---|---|---|---|
+| DIY: geophone + 24-bit ADC + microcontroller + GPS + LoRa radio + solar | USD200–450 (central USD300) | All tiers | Geophones cost USD25–70; can sample ≥500 times per second at about 0.3 W |
+| Raspberry Shake + GPS + outdoor power | ~USD1,000 | Tier 1 only | |
+| Professional node (e.g. SmartSolo) + telemetry add-on | USD1,100–2,500 (central USD2,100) | All tiers | |
+
+Notes on the Raspberry Shake:
+
+- The unit costs USD584.99 and the GPS antenna USD199.99. It's possible the GPS antenna can be switched with a LoRa netwrok (radio communication network based on spread spectrum modulation)
+- Its sampling rate is fixed at 100 samples per second, with response rolling off around 40 Hz. That's fine for 20 Hz detection, too low for 50 Hz identification.
+- It runs on a Raspberry Pi drawing 2–3 W. Surviving winter on solar at about 48°N likely needs a much larger panel and battery.
+
+Notes on the SmartSolo node:
+
+- A USGS order for 100 SmartSolo IGU-16HR 3C nodes with accessories was worth up to USD182,374, about USD1,800 per unit. A marketplace listing (unverified supplier) shows USD768 per set at 30 or more.
+- It samples at 250–4,000 per second.
+- Power draw is very low: one test logged about 3.5 days per amp-hour at 12 V, roughly 0.14 W.
+- It is built to record and be collected later, so real-time use needs added telemetry.
+
+Hardware totals for the tiered design (central count; range uses low/high counts and unit costs):
+
+| Mix | Central | Range |
+|---|---|---|
+| All DIY | USD32.5M | USD6.3M–164M |
+| Shake for tier 1, DIY for tiers 2–3 | USD81M | – |
+| All professional nodes | USD228M | USD35M–909M |
+| Tripwire, DIY | USD2.2M | USD0.8M–6.3M |
+
+Full first-year cost, central case, all DIY. These lines are my assumptions:
+
+| Item | Assumption | Cost |
+|---|---|---|
+| Hardware | 108,300 x USD300 | USD32.5M |
+| Spares | 10% | USD3.3M |
+| Communications | ~5,000 LoRa gateways, scaled at 2.5x (ground-level antennas) | USD3.8–6.3M |
+| Installation | ~=USD100 per station under normal conditions (non-conflict) x 108,300 | USD10.8M |
+| Software and analysis | Classifier development + operations team | assumed fixed at $1–3M |
+| Year 1 total | | ≈ USD51-56M (≈1.6-1.7× hardware) |
+
+## 7. important limits of this estimate
+
+- Soil: Eight samples with very wide model uncertainty at depth, and no information below 2 m, where 20 Hz waves partly travel. War damage (craters, trenches, compaction) has altered the near surface since SoilGrids was produced.
+- Uneven and shifting activity: The tier sizes (20% and 5%) are guesses. A network sized for current hotspots may be in the wrong place next season.
+- Deliberate masking: The baseline assumes quiet stretches. Digging timed to coincide with shelling or heavy vehicle movement could be hidden from amplitude-based detection. Signal processing can recover some range between impacts, but deliberate masking would substantially degrade a low-cost network.
+- Simplified physics: The model uses one frequency per goal, Q that doesn't vary with frequency, and assumed source spectra. The source levels come from construction-vibration tables measured in typical soils, not from the inferred soils. Published near-surface values run from [about 3 to 70](https://www.research-collection.ethz.ch/server/api/core/bitstreams/5b2d57d3-0af0-4b9c-a257-58e51368e266/content), with only a weak link to wave speed. Q should be measured on site rather than inferred from clay content.
+- Seasons: Frozen ground in winter improves propagation, while saturated and wet spring mud would worsen it.
+
+## 8. conclusion
+
+The pattern holds across the uncertainty range, even though the exact figures don't:
+
+- A tripwire set-up costs about USD2.2M in hardware.
+- A tiered network (detect everywhere, locate and identify where active) costs roughly USD32.5M in hardware and ~USD51-56M in its first year in the central case, within a wide band.
+- Identifying machines everywhere is roughly 4× more expensive than the tiered approach.
+
+Additional takeaways:
+
+1. Soil properties drive sensor density. A 2× change in Q × v changes sensor count about 3-3.5×.
+2. Public soil data is too uncertain at depth to replace field calibration: At one site, the 90% interval for clay at 1–2 m spans nearly the full possible range.
+3. Non-hardware costs are about 60-70% of hardware, but could exceed it particularly within a conflict environment.
+
+The same method applies to any long line, such as a pipeline, border or rail corridor. A credible estimate for any of them needs dense soil sampling plus field recordings of known machines at known distances.
+
+---
+
+## 9. bibliography:
+
+- [Liveuamap: Ukraine war live map](https://liveuamap.com/)
+- [Lviv Herald: Ukraine's Front Line](https://www.lvivherald.com/post/ukraine-s-front-line-a-stubborn-war-of-infiltrations-and-counterattacks)
+- [soilDB fetchSoilGrids documentation](https://search.r-project.org/CRAN/refmans/soilDB/html/fetchSoilGrids.html)
+- [ISRIC SoilGrids v2.0 REST API](https://rest.isric.org/soilgrids/v2.0/properties/query)
+- [City of Glendale construction vibration model (FTA 2018 data)](https://glendaleca.primegov.com/meeting/attachment/3561.pdf)
+- [San Jose vibration memo (FTA data)](https://sanjoseca.gov/home/showpublisheddocument/115545/638652161169700000)
+- [NZTA Research Report 485: Ground vibration from road construction](https://www.epa.govt.nz/assets/FileAPI/proposal/NSP000005/Hearings/f73d4769a3/APSOC-Closing-Subs-Attachment-report.pdf)
+- [Raspberry Shake technical specifications](https://raspberryshake.org/media/global-technical-specifications.pdf)
+- [Raspberry Shake community: sampling rate](https://community.raspberryshake.org/t/sampling-rate-on-raspberry-shake-and-boom/1883)
+- [Earth Surface Dynamics supplement (Shake response)](https://esurf.copernicus.org/articles/6/1219/2018/esurf-6-1219-2018-supplement.pdf)
+- [Raspberry Shake shop](https://shop.raspberryshake.org/seismograph)
+- [SparkFun: Geophone SM-24](https://www.sparkfun.com/geophone-sm-24-with-insulating-disc.html)
+- [Alibaba: SM-24 equivalent geophone](https://www.alibaba.com/product-introduction/High-Precision-10Hz-vertical-geophone-SM_1600268273669.html)
+- [HigherGov: USGS SmartSolo purchase order](https://www.highergov.com/contract/140G0324P0381/)
+- [Global Sources: SmartSolo IGU-16HR 3C](https://www.globalsources.com/product/sensor_1171597562f.htm)
+- [IRIS Nominal Response Library](https://ds.iris.edu/ds/nrl/)
+- [AusPass: SmartSolo node seismometers](https://auspass.edu.au/xwiki/bin/view/Instrumentation/SmartSolo%20Nodes/?rev=118.1)
